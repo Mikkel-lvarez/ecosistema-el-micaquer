@@ -1,4 +1,5 @@
 /**
+ * Prueba de cambio
  * Funció que s'executa automàticament quan s'obre la fulla de càlcul.
  * Genera els botons personalitzats al menú i assegura que les fulles d'escoles existeixen.
  */
