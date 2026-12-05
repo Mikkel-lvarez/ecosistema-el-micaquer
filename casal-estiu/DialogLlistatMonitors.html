@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  label { display: block; margin-bottom: 5px; font-weight: bold; }
+  select { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px; }
+  button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-right: 10px;
+  }
+  button:hover { background-color: #45a049; }
+  .footer { margin-top: 20px; text-align: right; }
+  #loading { display: none; color: #555; }
+  #result { margin-top: 15px; padding: 10px; border-radius: 4px; }
+  .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+  .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+</head>
+<body>
+
+  <label for="setmana">Selecciona la Setmana:</label>
+  <select id="setmana">
+    <option value="Juny">Juny</option>
+    <option value="Jul1">Juliol 1</option>
+    <option value="Jul2">Juliol 2</option>
+    <option value="Jul3">Juliol 3</option>
+    <option value="Jul4">Juliol 4</option>
+    <option value="Jul5">Juliol 5</option>
+  </select>
+
+  <label for="casal">Selecciona el Casal:</label>
+  <select id="casal">
+    <option value="Artur Martorell - Estiu de Fantasia (I3-I5)">Artur Martorell - Estiu de Fantasia</option>
+    <option value="Artur Martorell - Viatgestiu (1r-3r)">Artur Martorell - Viatgestiu</option>
+    <option value="Artur Martorell - Aventuraestiu (4t-6è)">Artur Martorell - Aventuraestiu</option>
+    <option value="Jungfrau - Estiu de Fantasia (I3-I5)">Jungfrau - Estiu de Fantasia</option>
+    <option value="Jungfrau - Viatgestiu (1r-3r)">Jungfrau - Viatgestiu</option>
+    <option value="Jungfrau - Aventuraestiu (4t-6è)">Jungfrau - Aventuraestiu</option>
+  </select>
+
+  <div class="footer">
+    <button onclick="google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFailure).generarLlistatMonitors(document.getElementById('setmana').value, document.getElementById('casal').value)">Generar PDF</button>
+    <button onclick="google.script.host.close()">Tancar</button>
+  </div>
+
+  <p id="loading">Generando PDF, por favor espera...</p>
+  <div id="result"></div>
+
+  <script>
+    function onSuccess(response) {
+      const resultDiv = document.getElementById('result');
+      const loading = document.getElementById('loading');
+      loading.style.display = 'none';
+      if (response.success) {
+        resultDiv.className = 'success';
+        resultDiv.innerHTML = 'PDF generado con éxito. <a href="' + response.url + '" target="_blank">Obrir PDF</a>';
+      } else {
+        resultDiv.className = 'error';
+        resultDiv.innerHTML = 'Error al generar el PDF: ' + response.error;
+      }
+    }
+
+    function onFailure(error) {
+      const resultDiv = document.getElementById('result');
+      const loading = document.getElementById('loading');
+      loading.style.display = 'none';
+      resultDiv.className = 'error';
+      resultDiv.innerHTML = 'Error de comunicación: ' + error.message;
+    }
+
+    // Mostrar mensaje de carga al hacer clic en el botón
+    document.querySelector('button').addEventListener('click', function() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('result').innerHTML = '';
+      document.getElementById('result').className = '';
+    });
+  </script>
+</body>
+</html>

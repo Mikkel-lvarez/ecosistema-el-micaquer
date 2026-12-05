@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    select, button {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box; /* Para que el padding no afecte el ancho total */
+    }
+    button {
+      background-color: #4CAF50; /* Color púrpura para este botón */
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 10px;
+    }
+    button:hover {
+      background-color: #6c3483;
+    }
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: #8e44ad; /* Spinner del mismo color */
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 10px auto;
+      display: none; /* Hidden by default */
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    #message {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+    #message.error {
+      color: red;
+    }
+    #message.success {
+      color: green;
+    }
+    a {
+      color: #8e44ad;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <label for="setmana">Selecciona la setmana:</label>
+  <select id="setmana">
+    <option value="Juny">Juny</option>
+    <option value="Jul1">Juliol 1</option>
+    <option value="Jul2">Juliol 2</option>
+    <option value="Jul3">Juliol 3</option>
+    <option value="Jul4">Juliol 4</option>
+    <option value="Jul5">Juliol 5</option>
+  </select>
+
+  <label for="casal">Selecciona el casal:</label>
+  <select id="casal">
+    <option value="Artur Martorell - Estiu de Fantasia (I3-I5)">Artur Martorell - Estiu de Fantasia</option>
+    <option value="Artur Martorell - Viatgestiu (1r-3r)">Artur Martorell - Viatgestiu</option>
+    <option value="Artur Martorell - Aventuraestiu (4t-6è)">Artur Martorell - Aventuraestiu</option>
+    <option value="Jungfrau - Estiu de Fantasia (I3-I5)">Jungfrau - Estiu de Fantasia</option>
+    <option value="Jungfrau - Viatgestiu (1r-3r)">Jungfrau - Viatgestiu</option>
+    <option value="Jungfrau - Aventuraestiu (4t-6è)">Jungfrau - Aventuraestiu</option>
+  </select>
+
+  <button onclick="generarLlistat()">Generar Llistat</button>
+
+  <div class="spinner" id="spinner"></div>
+  <div id="message"></div>
+
+  <script>
+    function generarLlistat() {
+      const setmana = document.getElementById('setmana').value;
+      const casal = document.getElementById('casal').value;
+      const spinner = document.getElementById('spinner');
+      const messageDiv = document.getElementById('message');
+
+      messageDiv.textContent = ''; // Limpiar mensajes anteriores
+      messageDiv.className = '';
+      spinner.style.display = 'block'; // Mostrar spinner
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          spinner.style.display = 'none'; // Ocultar spinner
+          if (response.success) {
+            messageDiv.textContent = 'PDF generat amb èxit!';
+            messageDiv.className = 'success';
+            const link = document.createElement('a');
+            link.href = response.url;
+            link.target = '_blank';
+            link.textContent = 'Obrir PDF';
+            messageDiv.appendChild(link);
+          } else {
+            messageDiv.textContent = 'Error: ' + response.error;
+            messageDiv.className = 'error';
+          }
+        })
+        .withFailureHandler(function(error) {
+          spinner.style.display = 'none'; // Ocultar spinner
+          messageDiv.textContent = 'Error en el servidor: ' + error.message;
+          messageDiv.className = 'error';
+        })
+        .generarLlistatTallesSamarretes(setmana, casal);
+    }
+  </script>
+</body>
+</html>
